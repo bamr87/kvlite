@@ -106,3 +106,18 @@ fn unknown_flag_exits_2_with_usage_on_stderr() {
     assert!(stderr.contains("--bogus"), "{stderr}");
     assert!(stderr.contains("Usage: kvlite"), "{stderr}");
 }
+
+#[test]
+fn put_consumes_one_separator_and_preserves_the_remaining_value() {
+    let input = concat!(
+        "  put   k   lead and trail  \r\nget k  \n",
+        "put k\t\t \nget k\n",
+        "put k \nget k\ndel k  \nget k\n",
+    );
+    let out = kvlite(&[], input.as_bytes());
+    assert!(out.status.success());
+    assert_eq!(
+        out.stdout,
+        b"OK\n  lead and trail  \nOK\n\t \nOK\n\nOK\n(nil)\n"
+    );
+}
