@@ -19,10 +19,12 @@ const USAGE: &str = concat!(
     "Usage: kvlite [-h | --help]\n",
     "\n",
     "Reads one command per line from stdin and prints one reply per command:\n",
-    "  put <key> <value>   set key to value (the rest of the line) -> OK\n",
+    "  put <key> <value>   set key to value -> OK\n",
     "  get <key>           the value, or (nil) if the key is absent\n",
     "  del <key>           remove the key -> OK, or (nil) if it was absent\n",
     "  help                this help\n",
+    "Keys contain no whitespace. put consumes one whitespace character after the key.\n",
+    "The rest of the line is the value, including spaces and tabs. It may be empty.\n",
     "Blank lines are skipped; a bad command prints ERR <reason>. EOF (Ctrl-D) exits.\n",
 );
 
@@ -93,13 +95,18 @@ fn prompt(interactive: bool) {
 /// Runs one input line against `db` and returns the reply to print, or `None`
 /// for a blank line. A malformed or unknown command gets `ERR <reason>`.
 fn execute(db: &mut MemStore, line: &str) -> Option<String> {
-    let (command, args) = split_word(line);
-    let (key, value) = split_word(args);
-    // `get` and `del` take exactly one key; `put` takes a key and a value.
-    let one_key = !key.is_empty() && value.is_empty();
+    let line = line.trim_start();
+    let (command, args) = line.split_once(char::is_whitespace).unwrap_or((line, ""));
+    let args = args.trim_start();
+    let key = args.trim_end();
+    let one_key = !key.is_empty() && !key.contains(char::is_whitespace);
     let reply = match command {
         "" => return None,
-        "put" if !value.is_empty() => {
+        "put" => {
+            // A separator with nothing after it explicitly stores an empty value.
+            let Some((key, value)) = args.split_once(char::is_whitespace) else {
+                return Some("ERR usage: put <key> <value>".to_owned());
+            };
             db.put(key.to_owned(), value.to_owned());
             OK.to_owned()
         }
@@ -112,21 +119,10 @@ fn execute(db: &mut MemStore, line: &str) -> Option<String> {
             }
         }
         "help" if args.is_empty() => USAGE.trim_end().to_owned(),
-        "put" => "ERR usage: put <key> <value>".to_owned(),
         "get" => "ERR usage: get <key>".to_owned(),
         "del" => "ERR usage: del <key>".to_owned(),
         "help" => "ERR usage: help".to_owned(),
         _ => format!("ERR unknown command '{command}' (try help)"),
     };
     Some(reply)
-}
-
-/// Splits off the first whitespace-separated word of `s`. Both parts come back
-/// trimmed, so the rest of the line keeps only its inner spaces.
-fn split_word(s: &str) -> (&str, &str) {
-    let s = s.trim();
-    match s.split_once(char::is_whitespace) {
-        Some((word, rest)) => (word, rest.trim_start()),
-        None => (s, ""),
-    }
 }
