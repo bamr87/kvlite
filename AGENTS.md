@@ -41,7 +41,7 @@ CI's `build` job runs the same three gates on every pull request and every push 
 - **Decisions:** ADRs in `docs/adr/NNNN-slug.md`, indexed in `docs/adr/README.md`. Add one for anything hard to reverse.
 - **Commits:** Conventional Commits (`feat fix docs style refactor test chore perf ci build`). The PR title is the squash subject.
 - **Branches:** `feature/`, `fix/`, `docs/`, `refactor/`, `test/` or `chore/` off `main`.
-- **Changelog:** `CHANGELOG.md` is written by release-please from the PR titles. Never edit it, or a version number, by hand.
+- **Changelog:** `CHANGELOG.md` is to be written by release-please from the PR titles. Never edit it, or a version number, by hand. The pipeline is not wired yet: there is no `release-please-config.json`, `.release-please-manifest.json` or release workflow (UPS-QA-32), so nothing cuts releases today.
 - **Never:** push to `main` directly, commit lockfiles or secrets, suppress type errors, leave empty exception handlers, or edit generated files by hand.
 
 ## Fleet context
