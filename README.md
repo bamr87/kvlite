@@ -49,7 +49,7 @@ What exists today is phase 1's first step only. The library target ([`src/lib.rs
 
 Keys cannot contain whitespace. To store an empty value, type `put k` followed by one space and press Enter. Without that space the value is missing and the command fails. A stored empty value prints a blank line on `get`.
 
-Blank lines are skipped. An unknown command or a wrong number of arguments prints `ERR <reason>` and the shell carries on; at the end of input it exits 0. The prompt goes to stderr, and only when stdin is a terminal, so piped output is exactly the replies. Nothing is persisted yet: every run starts empty, and the write-ahead log is the next planned feature (KVL-002).
+Blank lines are skipped. An unknown command or a wrong number of arguments prints `ERR <reason>` and the shell carries on; at the end of input it exits 0. An unrecognised command-line argument prints `kvlite: unexpected argument '<arg>'` and the usage to stderr, then exits 2 without reading stdin. The prompt goes to stderr, and only when stdin is a terminal, so piped output is exactly the replies. Nothing is persisted yet: every run starts empty, and the write-ahead log is the next planned feature (KVL-002).
 
 ## How it grows
 

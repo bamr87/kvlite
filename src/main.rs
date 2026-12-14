@@ -10,7 +10,7 @@ use std::process::ExitCode;
 use kvlite::store::MemStore;
 
 /// Printed by `--help` and by the `help` command. The version comes from
-/// Cargo.toml, so a release-please bump never drifts from this text.
+/// Cargo.toml, so a version bump there never drifts from this text.
 const USAGE: &str = concat!(
     "kvlite ",
     env!("CARGO_PKG_VERSION"),
